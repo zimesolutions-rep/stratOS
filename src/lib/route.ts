@@ -1,5 +1,13 @@
+import { BlobError } from "@vercel/blob";
 import { z } from "zod";
 import { ApiError, fail } from "@/lib/api";
+
+/** File storage failures say what went wrong (they hold no personal data), instead of a bare 500. */
+export function storageError(err: unknown) {
+  if (!(err instanceof BlobError)) return err;
+  console.error("[vault] storage error", err.message);
+  return new ApiError(502, "storage_error", `File storage error: ${err.message.replace(/^Vercel Blob: /, "")}`);
+}
 
 /** Wraps a route handler so every error comes back in the standard `{ ok: false, error }` shape. */
 export function route<P extends Record<string, string> = Record<string, never>>(
@@ -9,7 +17,7 @@ export function route<P extends Record<string, string> = Record<string, never>>(
     try {
       return await fn(req, await ctx.params);
     } catch (err) {
-      return fail(err);
+      return fail(storageError(err));
     }
   };
 }
