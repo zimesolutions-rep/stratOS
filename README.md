@@ -42,6 +42,31 @@ transactions, API error shape and SQL test style. No ORM and no component librar
 Next: TeleCMI and call sentiment (Step 3), the cadence worker (Step 4) and
 the AI sidebar (Step 5). The plan is in the project's "StratOS build plan" doc.
 
+## Phase 2 schema: B2B lifecycle (migrations 0006 to 0009)
+
+Schema only so far; API routes and screens come next.
+
+- **0007 Accounts and opportunities.** Accounts (domain, billing, owner, health and engagement scores), contacts,
+  per-tenant opportunity stages (Discovery, Proposal sent, Negotiation, Closed won, Closed lost) with stage history,
+  `stratos.convert_lead()` (lead to account + primary contact + opportunity), activities (meeting, task, email),
+  Markdown notes with @mentions and pinning, in-app notifications, and the account document vault. Interactions and
+  tickets can now belong to a contact or account. Views `account_summary` and `account_timeline` feed Customer 360.
+- **Document vault.** Files go to Vercel Private Blob under `stratos-vault/{tenant_id}/{account_id}/`. Users cannot
+  read `storage_key`; the app gets it only from `stratos.document_access()`, which checks access, caps signed URLs at
+  15 minutes and writes `document_access_log` (append-only, admins read) in the same transaction.
+- **0008 Email, campaigns, cadences.** Connected mailboxes (SMTP, Gmail, Microsoft; secrets encrypted, never readable
+  by the app role), `email_messages`, `email_events`, a hashed tenant-wide suppression list, campaigns with recipients
+  and the `campaign_metrics` view (delivery, open, CTR, unsubscribe, attributed pipeline and ROI). Tracking ids in
+  `/api/v1/track/{open,click,unsubscribe}/[id]` are `email_messages.id`; clicks redirect only to links stored on the
+  message. Cadences now enrol contacts too; `cadence_status` reads `STOPPED_REPLIED` / `STOPPED_UNSUBSCRIBED` etc.
+  `stratos.record_inbound_email()` matches replies by Message-ID or thread and stops cadences; opt-out wording
+  unsubscribes.
+- **0009 Automations, dashboards, Ask StratOS.** Event outbox filled by triggers (lead created, opportunity stage
+  changed, campaign link clicked, negative call sentiment, document uploaded), `automations` matched by payload
+  containment and run by `stratos.process_automation_events()` (cron, loop guard at depth 3). Dashboards with widget
+  views `dash_pipeline_funnel`, `dash_revenue_forecast`, `dash_rep_activity_30d`, `dash_lead_source_conversion`.
+  `ai_tool_calls` now records account, opportunity and contact ids.
+
 ## How tenancy and access work
 
 The app connects as the database owner. Every signed-in request opens a transaction that runs
