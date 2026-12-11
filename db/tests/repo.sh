@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Usage: PGHOST=... PGPORT=... PGUSER=postgres db/tests/repo.sh
+# Usage: PGHOST=... PGPORT=... PGUSER=postgres db/tests/repo.sh [test file, default db/tests/crm_repo_smoke.ts]
 # Applies the migrations to a scratch database, creates a workspace with an owner, a sales rep and a viewer, then
-# runs the app's CRM data layer (src/lib/crm/repo.ts) against it as those people.
+# runs the app's data layer against it as those people: the CRM layer (crm_repo_smoke.ts) or the email engine
+# (mail_smoke.ts, which also starts a local SMTP server with a self-signed certificate, hence the TLS override).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 DB=stratos_repo_test
@@ -24,4 +25,7 @@ SQL
 host="${PGHOST:-localhost}"
 if [[ "$host" == /* ]]; then url="postgresql://${PGUSER:-postgres}@localhost/$DB?host=$host&port=${PGPORT:-5432}"
 else url="postgresql://${PGUSER:-postgres}${PGPASSWORD:+:$PGPASSWORD}@$host:${PGPORT:-5432}/$DB"; fi
-TENANT="$TENANT" DATABASE_URL="$url" BETTER_AUTH_SECRET=test npx tsx --tsconfig tsconfig.json db/tests/crm_repo_smoke.ts
+SCRIPT="${1:-db/tests/crm_repo_smoke.ts}"
+TLS=""; [[ "$SCRIPT" == *mail_smoke.ts ]] && TLS=0
+env TENANT="$TENANT" DATABASE_URL="$url" BETTER_AUTH_SECRET=test STRATOS_ENCRYPTION_KEY="$(openssl rand -base64 32)" \
+  TRACKING_BASE_URL=https://track.example.test ${TLS:+NODE_TLS_REJECT_UNAUTHORIZED=$TLS} npx tsx --tsconfig tsconfig.json "$SCRIPT"

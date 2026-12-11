@@ -28,3 +28,4 @@ export const IconHistory = (p: P) => <svg {...base} {...p}><path d="M3 12a9 9 0 
 export const IconGauge = (p: P) => <svg {...base} {...p}><path d="M4 18a8 8 0 1 1 16 0" /><path d="m12 18 4-6" /></svg>;
 export const IconBuilding = (p: P) => <svg {...base} {...p}><rect x="4" y="3" width="16" height="18" rx="1.5" /><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10 21v-3h4v3" /></svg>;
 export const IconPin = (p: P) => <svg {...base} {...p}><path d="M9 4h6l-1 5 4 4H6l4-4zM12 13v8" /></svg>;
+export const IconMail = (p: P) => <svg {...base} {...p}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>;

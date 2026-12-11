@@ -92,6 +92,34 @@ Uploads go from the browser straight to Vercel Private Blob with `uploadPresigne
 for the exact pathname, type and size of a pending document the same user registered, and `/confirm` checks the
 stored size before the file goes live. Screens: `/accounts`, `/accounts/[id]` and the Convert card on a lead.
 
+## Native email, cadences and jobs (Phase 2, Step 4)
+
+No per-contact email platform: every email goes out through the workspace's own mailbox (Microsoft 365 through
+Microsoft Graph, or any SMTP server with IMAP for replies), and opens, clicks and unsubscribes are tracked on our own
+domain (`TRACKING_BASE_URL`). Mailbox passwords and refresh tokens are AES-256-GCM encrypted with
+`STRATOS_ENCRYPTION_KEY` and only the service path can read them.
+
+| Route (under `/api/v1`) | Methods | What it does |
+| --- | --- | --- |
+| `/mailboxes`, `/mailboxes/:id` | GET, POST, PATCH, DELETE | Connected mailboxes; POST connects SMTP/IMAP after checking the login |
+| `/mailboxes/oauth/microsoft/start`, `.../callback` | GET | Connect an Outlook / Microsoft 365 mailbox |
+| `/emails`, `/emails/:id`, `/emails/:id/cancel` | GET, POST | 1-to-1 email linked to a record (queued, tracked, logged as an activity) |
+| `/campaigns`, `/campaigns/:id` | GET, POST, PATCH, DELETE | Campaigns with delivery, open, CTR, unsubscribe and ROI numbers |
+| `/campaigns/:id/audience`, `/campaigns/:id/status`, `/campaigns/:id/recipients` | GET, POST | Build the recipient list; launch, pause, resume, cancel; who got it |
+| `/cadences`, `/cadences/enrolments` | GET, POST | Cadences; enrol a lead or contact; status (ACTIVE, STOPPED_REPLIED, ...) |
+| `/suppressions` | GET, POST | Opt-out counts, check one address; add one (admin) |
+| `/automations`, `/automations/:id`, `/automations/:id/runs` | GET, POST, PATCH, DELETE | "When this happens, do that" rules (admin) |
+| `/jobs/:job` | POST | Run now (admin): `cadences`, `send`, `sync`, `automations`, `engagement` or `all` |
+| `/track/open/:id`, `/track/click/:id`, `/track/unsubscribe/:id` | GET, POST | Public tracking: pixel, safe redirect, unsubscribe page and RFC 8058 one-click |
+
+Jobs (`src/lib/jobs`): cadences queue email steps and call tasks inside each step's send window; the send queue starts
+due campaigns and sends; reply sync reads each inbox and calls `stratos.record_inbound_email()` (a reply stops the
+person's cadences, opt-out wording or the unsubscribe link suppresses the address everywhere, bounces are matched by
+our `X-StratOS-Id` header and suppressed when hard); automations and engagement scores run in Postgres. Vercel Cron
+calls `/api/cron/all` daily (Hobby). On Pro, schedule `/api/cron/send` and `/api/cron/automations` every minute and
+`/api/cron/sync` and `/api/cron/cadences` every 5 minutes. Screens: `/settings/email` (mailboxes, Run now) and basic
+`/campaigns` pages. Tests: `npm run test:mail` (scratch database plus a local SMTP server).
+
 ## How tenancy and access work
 
 The app connects as the database owner. Every signed-in request opens a transaction that runs
