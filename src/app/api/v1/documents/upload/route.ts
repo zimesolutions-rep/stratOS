@@ -3,6 +3,7 @@ import { z } from "zod";
 import { ApiError, fail } from "@/lib/api";
 import { getDocument } from "@/lib/crm/repo";
 import { storageKey, uploadToken } from "@/lib/vault/blob";
+import { storageError } from "@/lib/route";
 import { requireMember } from "@/lib/tenant";
 
 /**
@@ -19,6 +20,9 @@ export async function POST(req: Request) {
     const result = await handleUploadPresigned({
       request: req,
       body: payload,
+      // The SDK insists on this key even though it only verifies upload-completed callbacks, which this route never
+      // accepts (see the type check above). Without it every upload failed with "Missing webhook public key".
+      webhookPublicKey: process.env.BLOB_WEBHOOK_PUBLIC_KEY || "unused",
       getSignedToken: async (pathname, clientPayload) => {
         const documentId = z.uuid().safeParse(clientPayload);
         if (!documentId.success) throw new ApiError(422, "invalid_value", "Missing document id");
@@ -34,6 +38,6 @@ export async function POST(req: Request) {
     });
     return Response.json(result);
   } catch (err) {
-    return fail(err);
+    return fail(storageError(err));
   }
 }

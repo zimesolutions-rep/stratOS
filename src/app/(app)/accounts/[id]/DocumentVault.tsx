@@ -75,6 +75,7 @@ export function DocumentVault({ accountId, documents, log, opportunities, canWri
       if (fileRef.current) fileRef.current.value = "";
       router.refresh();
     } catch (err) {
+      console.error("[vault] upload failed", err);
       setError(err instanceof Error ? err.message : "Upload failed");
     } finally {
       setBusy(null);
@@ -155,7 +156,7 @@ export function DocumentVault({ accountId, documents, log, opportunities, canWri
             </div>
           ) : <span />}
           <button type="button" className="btn" onClick={upload} disabled={busy !== null}>
-            <IconUpload /> {busy === "upload" ? (progress !== null ? `${progress}%` : "Uploading…") : "Upload"}
+            <IconUpload /> {busy === "upload" ? (progress ? `Uploading ${progress}%` : "Uploading…") : "Upload"}
           </button>
         </div>
       )}
