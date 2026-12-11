@@ -8,6 +8,7 @@ import { CATEGORY_LABEL, fileSize } from "@/components/crm/Badges";
 import type { DocumentAccessEntry, VaultDocument } from "@/lib/crm/types";
 
 const MAX_BYTES = 100 * 1024 * 1024;
+const UPLOAD_TIMEOUT_MS = 10 * 60 * 1000;
 const HASH_LIMIT = 50 * 1024 * 1024; // hash files up to 50 MB in the browser for the integrity record
 
 type ApiResult<T> = { ok: true; data: T } | { ok: false; error: { message: string } };
@@ -68,6 +69,13 @@ export function DocumentVault({ accountId, documents, log, opportunities, canWri
         access: "private", handleUploadUrl: "/api/v1/documents/upload", clientPayload: created.document_id,
         contentType: created.content_type, multipart: file.size > 20 * 1024 * 1024,
         onUploadProgress: (e) => setProgress(Math.round(e.percentage)),
+        // The SDK retries a blocked or dropped connection indefinitely; give up after 10 minutes with a message.
+        abortSignal: AbortSignal.timeout(UPLOAD_TIMEOUT_MS),
+      }).catch((err: unknown) => {
+        if (err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError" || /abort/i.test(err.message))) {
+          throw new Error("The upload didn't finish in 10 minutes. Check your connection and try again.");
+        }
+        throw err;
       });
       await api(`/api/v1/documents/${created.document_id}/confirm`, {
         method: "POST", body: JSON.stringify({ sha256: await sha256(file) }),
