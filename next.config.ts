@@ -8,7 +8,9 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  "connect-src 'self'",
+  // Document vault: the browser uploads straight to Vercel Blob (presigned PUT to vercel.com/api/blob; multipart
+  // parts and reads go to the store's own host).
+  "connect-src 'self' https://vercel.com https://*.blob.vercel-storage.com",
   "frame-ancestors 'none'",
   "form-action 'self'",
   "base-uri 'self'",
