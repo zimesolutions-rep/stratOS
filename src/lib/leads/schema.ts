@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CONSENT_STATUSES, LEAD_SOURCES, LEAD_STATUSES } from "@/lib/stratos/types";
+import { CONSENT_STATUSES, LEAD_SOURCES, SETTABLE_LEAD_STATUSES } from "@/lib/stratos/types";
 import { toE164 } from "./phone";
 
 const optionalText = (max: number) => z.string().trim().max(max).optional().transform((v) => (v ? v : null));
@@ -34,7 +34,7 @@ export type LeadInput = z.output<typeof leadInput>;
 
 export const leadUpdate = z.object({
   stage_id: z.uuid().optional(),
-  status: z.enum(LEAD_STATUSES).optional(),
+  status: z.enum(SETTABLE_LEAD_STATUSES).optional(),
   consent_status: z.enum(CONSENT_STATUSES).optional(),
 });
 export type LeadUpdate = z.output<typeof leadUpdate>;

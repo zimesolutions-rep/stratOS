@@ -18,6 +18,7 @@ export function ScoreBar({ value }: { value: number }) {
 const STATUS_STYLE: Record<LeadStatus, string> = {
   active: "bg-info-soft text-info ring-info/25",
   won: "bg-ok-soft text-ok ring-ok/25",
+  converted: "bg-brand-soft text-brand ring-brand/25",
   lost: "bg-surface-2 text-ink-3 ring-line-strong",
   unsubscribed: "bg-warn-soft text-warn ring-warn/25",
   archived: "bg-surface-2 text-ink-3 ring-line-strong",

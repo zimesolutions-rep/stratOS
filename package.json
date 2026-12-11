@@ -9,9 +9,11 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "db:migrate": "node scripts/migrate.mjs",
-    "test:db": "bash db/tests/run.sh"
+    "test:db": "bash db/tests/run.sh",
+    "test:repo": "bash db/tests/repo.sh"
   },
   "dependencies": {
+    "@vercel/blob": "^2.9.0",
     "@vercel/functions": "^3.11.0",
     "better-auth": "^1.7.18",
     "next": "15.5.29",
@@ -30,6 +32,7 @@
     "eslint": "^9",
     "eslint-config-next": "15.5.29",
     "tailwindcss": "^4",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }

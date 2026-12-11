@@ -3,7 +3,8 @@ import type { Lead, ScoreEvent, Stage } from "@/lib/stratos/types";
 import type { LeadDetails, LeadInput, LeadUpdate } from "./schema";
 
 const LEAD_COLS = `id, full_name, email, phone, company, job_title, source, stage_id, status, owner_id, contract_value, currency,
-  conversion_probability, baseline_probability, last_activity_at, consent_status, consent_updated_at, contains_phi, created_at`;
+  conversion_probability, baseline_probability, last_activity_at, consent_status, consent_updated_at, contains_phi, created_at,
+  converted_at, converted_account_id, converted_opportunity_id`;
 
 /** Every query here runs under asTenantUser, so RLS already limits it to the current tenant. */
 export async function listStages(db: Db): Promise<Stage[]> {

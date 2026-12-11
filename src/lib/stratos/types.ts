@@ -24,8 +24,10 @@ export const SOURCE_LABEL: Record<LeadSource, string> = {
   website_form: "Website form", whatsapp: "WhatsApp", telecmi: "Phone call", referral: "Referral", manual: "Added by hand", api: "API",
 };
 
-export const LEAD_STATUSES = ["active", "won", "lost", "unsubscribed", "archived"] as const;
+export const LEAD_STATUSES = ["active", "won", "converted", "lost", "unsubscribed", "archived"] as const;
 export type LeadStatus = (typeof LEAD_STATUSES)[number];
+/** Statuses a person can pick. "converted" is set only by converting the lead into an account. */
+export const SETTABLE_LEAD_STATUSES = ["active", "won", "lost", "unsubscribed", "archived"] as const;
 
 export const CONSENT_STATUSES = ["unknown", "granted", "withdrawn", "erasure_requested"] as const;
 export type ConsentStatus = (typeof CONSENT_STATUSES)[number];
@@ -75,6 +77,7 @@ export type Lead = {
   source: LeadSource; stage_id: string | null; status: LeadStatus; owner_id: string | null; contract_value: number | null; currency: string;
   conversion_probability: number; baseline_probability: number; last_activity_at: string; consent_status: ConsentStatus;
   consent_updated_at: string | null; contains_phi: boolean; created_at: string;
+  converted_at: string | null; converted_account_id: string | null; converted_opportunity_id: string | null;
 };
 
 export type ScoreEvent = { id: number; rule_key: string; delta: number; score_before: number; score_after: number; created_at: string };

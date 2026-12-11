@@ -44,7 +44,7 @@ the AI sidebar (Step 5). The plan is in the project's "StratOS build plan" doc.
 
 ## Phase 2 schema: B2B lifecycle (migrations 0006 to 0009)
 
-Schema only so far; API routes and screens come next.
+Steps 1 and 3 are built (schema, then the core records API below); email sending, campaigns and the full screens come next.
 
 - **0007 Accounts and opportunities.** Accounts (domain, billing, owner, health and engagement scores), contacts,
   per-tenant opportunity stages (Discovery, Proposal sent, Negotiation, Closed won, Closed lost) with stage history,
@@ -66,6 +66,31 @@ Schema only so far; API routes and screens come next.
   containment and run by `stratos.process_automation_events()` (cron, loop guard at depth 3). Dashboards with widget
   views `dash_pipeline_funnel`, `dash_revenue_forecast`, `dash_rep_activity_30d`, `dash_lead_source_conversion`.
   `ai_tool_calls` now records account, opportunity and contact ids.
+
+## Core records API (Phase 2, Step 3)
+
+JSON routes under `/api/v1`, signed-in members only, every call inside the member's workspace (RLS applies). Answers
+are `{ ok: true, data }` or `{ ok: false, error: { code, message } }`. Viewers can read and open files; writing needs
+a non-viewer role; deletes of accounts and deals, the access log and restoring files need an admin.
+
+| Route | Methods | What it does |
+| --- | --- | --- |
+| `/accounts` | GET, POST | List (q, lifecycle, owner_id) with won revenue and open pipeline; create |
+| `/accounts/:id` | GET, PATCH, DELETE | Account with summary, contacts and deals; edit; delete (admin) |
+| `/accounts/:id/timeline` | GET | Calls, messages, notes, meetings, tasks, tickets, incl. converted leads |
+| `/accounts/:id/documents`, `/accounts/:id/document-log` | GET | The vault; its access log (admin) |
+| `/contacts`, `/contacts/:id`, `/contacts/:id/primary` | GET, POST, PATCH | Contacts; first one per account is primary |
+| `/opportunity-stages`, `/opportunities`, `/opportunities/:id` | GET, POST, PATCH, DELETE | Deals; PATCH `stage_id` + `board_position` moves a card |
+| `/leads/:id/convert` | POST | Lead to account (matched by domain or name) + contact + optional deal |
+| `/activities`, `/activities/:id` | GET, POST, PATCH, DELETE | Meetings, tasks (`completed: true`), 1-to-1 email drafts |
+| `/notes`, `/notes/:id`, `/notes/:id/pin` | GET, POST, PATCH, DELETE | Markdown notes; `mentions` notify members; author or admin edits |
+| `/notifications`, `/notifications/read`, `/members` | GET, POST | The user's own inbox; member list for pickers |
+| `/documents`, `/documents/upload`, `/documents/:id/confirm` | POST | Upload in 3 steps: register, presigned PUT, confirm |
+| `/documents/:id`, `/documents/:id/access`, `/documents/:id/restore`, `/documents/:id/log` | GET, PATCH, DELETE, POST | Details; 10-minute signed view or download link (logged first); bin and restore |
+
+Uploads go from the browser straight to Vercel Private Blob with `uploadPresigned()`: the server only hands out a PUT
+for the exact pathname, type and size of a pending document the same user registered, and `/confirm` checks the
+stored size before the file goes live. Screens: `/accounts`, `/accounts/[id]` and the Convert card on a lead.
 
 ## How tenancy and access work
 
@@ -100,7 +125,8 @@ an active member of it**, so a forged cookie resolves to no tenant and every pol
 
 Local development: `EMAIL_PROVIDER=console` prints sign-in links in the terminal. `npm run dev`.
 
-Database checks (any Postgres 15+): `PGHOST=... PGPORT=... PGUSER=postgres npm run test:db`.
+Database checks (any Postgres 15+): `PGHOST=... PGPORT=... PGUSER=postgres npm run test:db`. The app's CRM data layer
+against a scratch database, as an owner, a rep and a viewer: `PGHOST=... PGPORT=... PGUSER=postgres npm run test:repo`.
 
 ## Directory map
 
@@ -115,12 +141,17 @@ src/
   app/
     login, onboarding               sign-in and workspace setup
     (app)/dashboard, leads, leads/new, leads/[id], pipeline, settings
+    (app)/accounts, accounts/[id]   accounts list and account page (deals, vault, notes, tasks, timeline)
     api/auth/[...all]               Better Auth endpoints
+    api/v1/...                      JSON API (see "Core records API")
   components/shell, leads           shell, workspace switcher, badges and score bar
   lib/
     db.ts                           pg pool, asTenantUser() / asService()
     tenant.ts                       getMe() for pages, requireMember() for actions and routes
     leads/                          zod schema, E.164 phones, SQL repository
+    crm/                            accounts, contacts, deals, activities, notes, documents: schema, types, SQL
+    vault/blob.ts                   Vercel Private Blob: presigned uploads, 10-minute signed links
+    route.ts                        route handler wrapper, id and body parsing
     stratos/types.ts                enums and labels mirrored from the migration
     pii/mask.ts                     PII masking
 ```

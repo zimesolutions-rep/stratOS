@@ -1,4 +1,4 @@
-export type NavIcon = "dashboard" | "leads" | "pipeline" | "new" | "settings" | "sources" | "scoring" | "activity";
+export type NavIcon = "dashboard" | "leads" | "accounts" | "pipeline" | "new" | "settings" | "sources" | "scoring" | "activity";
 export type NavItem = { href: string; label: string; icon: NavIcon; exact?: boolean };
 
 export const NAV: { section: string; items: NavItem[] }[] = [
@@ -7,6 +7,7 @@ export const NAV: { section: string; items: NavItem[] }[] = [
     section: "Sales",
     items: [
       { href: "/leads", label: "Leads", icon: "leads", exact: true },
+      { href: "/accounts", label: "Accounts", icon: "accounts" },
       { href: "/pipeline", label: "Pipeline", icon: "pipeline" },
     ],
   },

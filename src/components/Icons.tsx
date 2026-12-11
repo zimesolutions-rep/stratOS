@@ -26,3 +26,5 @@ export const IconSettings = (p: P) => <svg {...base} {...p}><circle cx="12" cy="
 export const IconInboundTray = (p: P) => <svg {...base} {...p}><path d="M3 13h5l1.5 3h5L16 13h5" /><path d="M5 5h14l2 8v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6z" /><path d="M12 3v7M9 7l3 3 3-3" /></svg>;
 export const IconHistory = (p: P) => <svg {...base} {...p}><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l3 2" /></svg>;
 export const IconGauge = (p: P) => <svg {...base} {...p}><path d="M4 18a8 8 0 1 1 16 0" /><path d="m12 18 4-6" /></svg>;
+export const IconBuilding = (p: P) => <svg {...base} {...p}><rect x="4" y="3" width="16" height="18" rx="1.5" /><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10 21v-3h4v3" /></svg>;
+export const IconPin = (p: P) => <svg {...base} {...p}><path d="M9 4h6l-1 5 4 4H6l4-4zM12 13v8" /></svg>;
