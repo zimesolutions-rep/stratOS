@@ -18,5 +18,11 @@ export const env = {
   /** System-user token of the single developer Business account, with leads_retrieval on every client page. */
   metaAccessToken: () => required("META_SYSTEM_USER_TOKEN", process.env.META_SYSTEM_USER_TOKEN),
   metaGraphBaseUrl: () => (process.env.META_GRAPH_BASE_URL || "https://graph.facebook.com/v21.0").replace(/\/$/, ""),
+  /** Public base of the open / click / unsubscribe endpoints, e.g. https://track.stratos.zimesolutions.com. */
+  trackingBaseUrl: () => (process.env.TRACKING_BASE_URL || process.env.NEXT_PUBLIC_SITE_URL || process.env.BETTER_AUTH_URL
+    || "http://localhost:3000").replace(/\/$/, ""),
+  microsoftClientId: () => required("MICROSOFT_CLIENT_ID", process.env.MICROSOFT_CLIENT_ID),
+  microsoftClientSecret: () => required("MICROSOFT_CLIENT_SECRET", process.env.MICROSOFT_CLIENT_SECRET),
+  microsoftConfigured: () => Boolean(process.env.MICROSOFT_CLIENT_ID && process.env.MICROSOFT_CLIENT_SECRET),
   defaultCountryCode: () => (process.env.DEFAULT_COUNTRY_CODE ?? "91").replace(/\D/g, "") || "91",
 };
